@@ -59,7 +59,7 @@ site:
         directory: ./mobile
     - type: space
       key: space-network
-      title: Networkn
+      title: Network
       path: network
       content:
         directory: ./network
