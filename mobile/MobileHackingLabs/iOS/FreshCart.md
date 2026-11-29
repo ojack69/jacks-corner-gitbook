@@ -9,19 +9,19 @@ Freshcart contains a critical vulnerability that allows token stealing by exploi
 
 The app presents itself as follows:
 
-![fresh-cart-app-2](fresh-cart-app-2.jpg)
+![fresh-cart-app-2](../../../images/mobile/mobilehackinglab/fresh-cart/fresh-cart-app-2.jpg)
 
 First step has been to register:
 
-![fresh-cart-app-3](fresh-cart-app-3.jpg)
+![fresh-cart-app-3](../../../images/mobile/mobilehackinglab/fresh-cart/fresh-cart-app-3.jpg)
 
 The following product overview is then shown:
 
-![fresh-cart-app-1](fresh-cart-app-1.jpg)
+![fresh-cart-app-1](../../../images/mobile/mobilehackinglab/fresh-cart/fresh-cart-app-1.jpg)
 
 Entering the detail of a product, it's possible to write a review:
 
-![fresh-cart-app-4](fresh-cart-app-4.jpg)
+![fresh-cart-app-4](../../../images/mobile/mobilehackinglab/fresh-cart/fresh-cart-app-4.jpg)
 
 Testing the following payload in the "Review Content" field produces no results:
 
@@ -29,7 +29,7 @@ Testing the following payload in the "Review Content" field produces no results:
 <script>alert(1)</script>
 ```
 
-![fresh-cart-app-5](fresh-cart-app-5.jpg)
+![fresh-cart-app-5](../../../images/mobile/mobilehackinglab/fresh-cart/fresh-cart-app-5.jpg)
 
 However, the following payload shows that html is actually interpreted and therefore XSS attacks may be possible:
 
@@ -37,16 +37,16 @@ However, the following payload shows that html is actually interpreted and there
 <img src=x>
 ```
 
-![fresh-cart-app-6](fresh-cart-app-6.jpg)
+![fresh-cart-app-6](../../../images/mobile/mobilehackinglab/fresh-cart/fresh-cart-app-6.jpg)
 
-### Static Analysis
+## Static Analysis
 
 Dump swift classes with `ipsw`:
 ```shell
 ipsw swift-dump --demangle Payload/FreshCart.app/FreshCart > classes.swift
 ```
 
-![fresh-cart-decompiled-1](fresh-cart-decompiled-1.png)
+![fresh-cart-decompiled-1](../../../images/mobile/mobilehackinglab/fresh-cart/fresh-cart-decompiled-1.png)
 
 
 The class `FreshCart.WebViewController` indicates that WebViews are being used; the following command is used to determine which WebView library is used:
@@ -55,10 +55,11 @@ The class `FreshCart.WebViewController` indicates that WebViews are being used; 
 strings Payload/FreshCart.app/FreshCart | grep -Ei "UIWebView|WKWebView|SFSafariViewController" 
 ```
 
-![fresh-cart-webview-enumeration](fresh-cart-webview-enumeration.png)
+![fresh-cart-webview-enumeration](../../../images/mobile/mobilehackinglab/fresh-cart/fresh-cart-webview-enumeration.png)
 
 `WKWebView` is being used.
-### Dynamic Analysis
+
+## Dynamic Analysis
 
 Trace all `FreshCart.WebViewController` methods with `frida-trace`:
 
@@ -67,7 +68,7 @@ frida-trace -U -m "*[FreshCart.WebViewController *]" -n 'FreshCart'
 ```
 
 
-![fresh-cart-frida-trace](fresh-cart-frida-trace.png)
+![fresh-cart-frida-trace](../../../images/mobile/mobilehackinglab/fresh-cart/fresh-cart-frida-trace.png)
 
 The method `userContentController` is constantly invoked throughout the whole application. Following the method's code decompiled with `ghidra`:
 
@@ -339,7 +340,7 @@ The function `evaluateJavaScript:completionHandler` function is invoked from var
 
 - A post message containing the current user JWT token is sent whenever the method `userContentController` is invoked. 
 
-![fresh-cart-decompiled-2](fresh-cart-decompiled-2.png)
+![fresh-cart-decompiled-2](../../../images/mobile/mobilehackinglab/fresh-cart/fresh-cart-decompiled-2.png)
 
 By using `frida`, a script for intercepting `evaluateJavaScript:completionHandler` and dumping its arguments has been written. This is necessary to understand whether this function is actually used within the XSS-vulnerable functionality. 
 
@@ -352,7 +353,7 @@ frida -U -n 'FreshCart'
 ```
 
 
-![fresh-cart-frida-1](fresh-cart-frida-1.png)
+![fresh-cart-frida-1](../../../images/mobile/mobilehackinglab/fresh-cart/fresh-cart-frida-1.png)
 
 Following the complete script:
 
@@ -368,7 +369,7 @@ Interceptor.attach(ObjC.classes['WKWebView']['- evaluateJavaScript:completionHan
 });
 ```
 
-![fresh-cart-frida-script](fresh-cart-frida-script.png)
+![fresh-cart-frida-script](../../../images/mobile/mobilehackinglab/fresh-cart/fresh-cart-frida-script.png)
 
 Load the script:
 
@@ -376,11 +377,11 @@ Load the script:
 > %load hook.js
 ```
 
-![fresh-cart-frida-2](fresh-cart-frida-2.png)
+![fresh-cart-frida-2](../../../images/mobile/mobilehackinglab/fresh-cart/fresh-cart-frida-2.png)
 
 Interacting with the application confirmed that the vulnerable function is executed (also) on the product detail view which is apparently vulnerable to Cross-Site Scripting.
 
-### Solution
+## Solution
 
 By providing the following payload, the post message will be intercepted, base64-encoded and sent to an attacker-controller server:
 
@@ -389,12 +390,12 @@ By providing the following payload, the post message will be intercepted, base64
 ```
 
 
-![fresh-cart-app-7](fresh-cart-app-7.jpg)
+![fresh-cart-app-7](../../../images/mobile/mobilehackinglab/fresh-cart/fresh-cart-app-7.jpg)
 
 
 The exfiltrated data is the decoded and the victim JWT obtained:
 
-![fresh-cart-solution](fresh-cart-solution.png)
+![fresh-cart-solution](../../../images/mobile/mobilehackinglab/fresh-cart/fresh-cart-solution.png)
 
 
 

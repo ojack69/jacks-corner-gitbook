@@ -8,11 +8,11 @@ Captain No Hook employs mechanisms to prevent dynamic analysis tools to hook and
 
 The app presents itself as follows:
 
-![captain-nohook-mobile-1](captain-nohook-mobile-1.jpg)
+![captain-nohook-mobile-1](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-mobile-1.jpg)
 
 When clicking on "Flag'ere!" the following error message is returned since I'm using a jailbroken device with a running `frida-server` instance:
 
-![captain-nohook-mobile-2](captain-nohook-mobile-2.jpg)
+![captain-nohook-mobile-2](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-mobile-2.jpg)
 
 ## Static Analysis
 
@@ -25,11 +25,11 @@ ipsw swift-dump --demangle Payload/Captain\ Nohook.app/Captain\ Nohook > classes
 ```
 
 
-![captain-nohook-decompile-1](captain-nohook-decompile-1.png)
+![captain-nohook-decompile-1](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-decompile-1.png)
 
 Class `Captain_Nohook.ViewController` has some interesting methods:
 
-![captain-nohook-decompile-2](captain-nohook-decompile-2.png)
+![captain-nohook-decompile-2](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-decompile-2.png)
 
 Function `getFlag` has been reverse using `Ghidra`, resulting in the following code:
 
@@ -550,15 +550,15 @@ The analysis of this code highlighted the following points:
 
 Encrypted hardcoded flag:
 
-![captain-nohook-10](captain-nohook-10.png)
+![captain-nohook-10](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-10.png)
 
 Hardcoded secret key:
 
-![captain-nohook-11](captain-nohook-11.png)
+![captain-nohook-11](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-11.png)
 
 `is_noncompliant_device` method check. The application exits when the check returns `true`:
 
-![captain-nohook-get-flag-anti-reversing-1](captain-nohook-get-flag-anti-reversing-1.png)
+![captain-nohook-get-flag-anti-reversing-1](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-get-flag-anti-reversing-1.png)
 
 Following the `is_noncompliant_device` method implementation:
 
@@ -579,7 +579,7 @@ bool Captain_Nohook::is_noncompliant_device(void)
 ```
 
 
-![captain-nohook-get-flag-anti-reversing-2](captain-nohook-get-flag-anti-reversing-2.png)
+![captain-nohook-get-flag-anti-reversing-2](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-get-flag-anti-reversing-2.png)
 
 ## Solution: Static Approach
 
@@ -602,7 +602,7 @@ Enumerate all modules by keyword `Captain`:
 > Process.enumerateModulesSync().filter(x=>x.name.includes('Captain'))
 ```
 
-![captain-nohook-frida-1](captain-nohook-frida-1.png)
+![captain-nohook-frida-1](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-frida-1.png)
 
 Enumerate all functions containing the keyword `compliant`:
 
@@ -610,7 +610,7 @@ Enumerate all functions containing the keyword `compliant`:
 > Process.getModuleByName('Captain Nohook').enumerateExports().filter(x=>x.name.includes('compliant'))
 ```
 
-![captain-nohook-frida-2](captain-nohook-frida-2.png)
+![captain-nohook-frida-2](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-frida-2.png)
 
 The following Frida script hooks the target function and forces its return value to `false`:
 
@@ -637,10 +637,10 @@ Load the script into `frida`:
 
 Click on  "Flag'ere!"; note that the no error message is returned, indicating that anti-reversing checks have been successfully bypassed, but the flag isn't still shown:
 
-![captain-nohook-mobile-3](captain-nohook-mobile-3.jpg)
+![captain-nohook-mobile-3](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-mobile-3.jpg)
 
 
-![captain-nohook-frida-3](captain-nohook-frida-3.png)
+![captain-nohook-frida-3](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-frida-3.png)
 
 Analysing the reversed code, after clicking the "Flag'ere!" button, the flag value should be set into a `Captain_Nohook.ViewController` member field. The simplest way to get the flag is to ask the ViewController to return it (kindness always helps).
 
@@ -652,7 +652,7 @@ Enumerate `Captain_Nohook.ViewController` current instance's methods signatures 
 > ObjC.choose(ObjC.classes['Captain_Nohook.ViewController'],{onMatch:(instance)=>{console.log(instance['- flag']())}, onComplete: ()=>{}})
 ```
 
-![captain-nohook-frida-4](captain-nohook-frida-4.png)
+![captain-nohook-frida-4](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-frida-4.png)
 
 Flags is therefore stored in the UILabel returned by invoking `flag()` on `Captain_Nohook.ViewController`. 
 
@@ -691,7 +691,7 @@ Retrieve the flag:
 > getFlag()
 ```
 
-![captain-nohook-frida-5](captain-nohook-frida-5.png)
+![captain-nohook-frida-5](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-frida-5.png)
 **Note**: "Flag'ere!" button must be clicked before executing `getFlag()` in order to the flag being actually loaded into `Captain_Nohook.ViewController`.
 
 ## Extended Analysis
@@ -702,7 +702,7 @@ Function `is_noncompliant_device` invokes the method `ReverseEngineeringToolsChe
 
 - In the future I plan to produce a new writeup with this solution. 
 
-![captain-nohook-4](captain-nohook-4.png)
+![captain-nohook-4](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-4.png)
 
 Following the complete reversed code of this function:
 
@@ -724,7 +724,7 @@ Captain_Nohook::ReverseEngineeringToolsChecker::amIReverseEngineered
 }
 ```
 
-![captain-nohook-decompile-3](captain-nohook-decompile-3.png)
+![captain-nohook-decompile-3](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-decompile-3.png)
 
 ```c
 undefined1  [16]
@@ -872,7 +872,8 @@ switchD_10000d7dc_caseD_2:
 
 Anti-reversing checks implemented are the following.
 
-![captain-nohook-5](captain-nohook-5.png)
+![captain-nohook-5](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-5.png)
+
 ### Suspicious files
 
 
@@ -984,7 +985,7 @@ $$static_Captain_Nohook.ReverseEngineeringToolsChecker.(checkExistenceOfSuspicio
 
 ```
 
-![captain-nohook-6](captain-nohook-6.png)
+![captain-nohook-6](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-6.png)
 
 This code checks if the `frida-server` binary is present on the file system at the path `/user/sbin/frida-server`.
 
@@ -1164,7 +1165,7 @@ $$static_Captain_Nohook.ReverseEngineeringToolsChecker.(checkDYLD_in__75B14952DD
 
 ```
 
-![captain-nohook-7](captain-nohook-7.png)
+![captain-nohook-7](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-7.png)
 
 This code checks if the following dynamic libraries are loaded:
 
@@ -1266,7 +1267,7 @@ $$static_Captain_Nohook.ReverseEngineeringToolsChecker.(checkOpenedPorts_in__75B
 }
 ```
 
-![captain-nohook-8](captain-nohook-8.png)
+![captain-nohook-8](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-8.png)
 
 This code checks if following local ports are opened and reachable:
 
@@ -1527,7 +1528,7 @@ LAB_10000eb84:
 ```
 
 
-![captain-nohook-9](captain-nohook-9.png)
+![captain-nohook-9](../../../images/mobile/mobilehackinglab/captain-nohook/captain-nohook-9.png)
 
 This code uses the `sysctl` system call to examine process flags, specifically looking for debugging/tracing capabilities.
 

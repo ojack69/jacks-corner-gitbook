@@ -2,11 +2,11 @@
 
 After decompiling the APK, in the class `com.mobilehackinglab.notekeeper.MainActivity` the function `parse`  from the `notekeeper` native library is loaded.
 
-![parse-inovking](parse-inovking.png)
+![parse-inovking](../../../images/mobile/mobilehackinglab/note-keeper/parse-inovking.png)
 
 Following the `parse` function decompiled and re-engineered with Ghidra from the `libnotekeeper.so` shared library:
 
-![libnotekeeper-parse-function](libnotekeeper-parse-function.png)
+![libnotekeeper-parse-function](../../../images/mobile/mobilehackinglab/note-keeper/libnotekeeper-parse-function.png)
 
 The parameter `to_parse` will correspond to the title of a newly created note. It's value is copied into a `buffer` variable which size is `100` bytes. 
 
@@ -32,4 +32,4 @@ This script will set the `exploit` value as parameter to the `parse` function ea
 
 The result is the following:
 
-![rce](rce.png)
+![rce](../../../images/mobile/mobilehackinglab/note-keeper/rce.png)
