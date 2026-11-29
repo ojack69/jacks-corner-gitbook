@@ -34,12 +34,6 @@ site:
       content:
         directory: ./books
     - type: space
-      key: space-certifications
-      title: Certifications
-      path: certifications
-      content:
-        directory: ./certifications
-    - type: space
       key: space-cloud
       title: Cloud
       path: cloud
@@ -63,6 +57,12 @@ site:
       path: mobile
       content:
         directory: ./mobile
+    - type: space
+      key: space-network
+      title: Networkn
+      path: network
+      content:
+        directory: ./network
     - type: space
       key: space-privilege-escalation
       title: Privilege Escalation
