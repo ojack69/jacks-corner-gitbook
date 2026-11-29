@@ -87,3 +87,10 @@ site:
       path: web
       content:
         directory: ./web
+    - type: space
+      key: space-1
+      title: Jack's Corner
+      path: product-docs
+      draft: true
+      content:
+        directory: ./product-docs
