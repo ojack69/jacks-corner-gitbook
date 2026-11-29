@@ -4,7 +4,7 @@
 
 After decompiling the APK, I noticed that WebviewActivity is exported in the Android manifest and implements a deeplink via `mhl://mobilehackinglab` URI:
 
-![deeplink-in-manifest](deeplink-in-manifest.png)
+![deeplink-in-manifest](../../../images/mobile/mobilehackinglab/guessme/deeplink-in-manifest.png)
 
 Analyzing the decompiled `com.mobilehackinglab.guessme.WebviewActivity` class, I noticed that the webview is using a Javascript Interface `MyJavascriptInterface`:
 

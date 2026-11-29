@@ -4,15 +4,15 @@
 
 After decompiling the APK, I noticed that the exported `MainActivity` has a particular Intent filter accepting yaml data, possibly from external sources since `http` and `https` are allowed schemas. 
 
-![manifest](manifest.png)
+![manifest](../../../images/mobile/mobilehackinglab/config-editor/manifest.png)
 
 The `handleIntent` function in the `MainActivity` copies a yaml file content from the URI (line 191) and then runs the `loadYaml` function on the copied file (line 207).
 
-![external-yaml-loading](external-yaml-loading.png)
+![external-yaml-loading](../../../images/mobile/mobilehackinglab/config-editor/external-yaml-loading.png)
 
 The `loadYaml` function parses the provided yaml and deserializes it (lines 223-224):
 
-![unsafe-deserialization](unsafe-deserialization.png)
+![unsafe-deserialization](../../../images/mobile/mobilehackinglab/config-editor/unsafe-deserialization.png)
 
 The library used to perform these operation is `org.yaml.snakeyaml`.
 
@@ -22,7 +22,7 @@ It seems that snakeyaml has a deserialization vulnerability, possibly allowing a
 
 In the reversed code, the class `LegacyCommandUtil` is perfect to achieve a RCE exploiting the deserialization vulnerability:
 
-![legacy-code-os-command-injection](legacy-code-os-command-injection.png)
+![legacy-code-os-command-injection](../../../images/mobile/mobilehackinglab/config-editor/legacy-code-os-command-injection.png)
 
 The PoC yaml is constructed as follows:
 
@@ -38,4 +38,4 @@ adb shell am start -n "com.mobilehackinglab.configeditor/.MainActivity" -a andro
 
 The application will then load the PoC content, triggering the deserialization vulnerability and running the command:
 
-![poc](poc.png)
+![poc](../../../images/mobile/mobilehackinglab/config-editor/poc.png)
