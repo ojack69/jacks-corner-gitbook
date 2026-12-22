@@ -210,7 +210,7 @@ Windows accepts a special form of host name that carries extra encoded ("marshal
 Take a server called `SRV1` and this name:
 
 ```
-localhost + 1UWhRCAAAAAAAAAAAAAAAAAAAAAAAAAAAAwbEAYBAAAA (encoded extra information)
+localhost + 1UWhRCAAAAAAAAAAAAAAAAAAAAAAAAAAAAwbEAYBAAAA (extra encoded/marshalled information)
 ```
 
 | Component          | What it reads                          | What it concludes                                    |
