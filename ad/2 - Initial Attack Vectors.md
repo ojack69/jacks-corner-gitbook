@@ -220,6 +220,19 @@ localhost + 1UWhRCAAAAAAAAAAAAAAAAAAAAAAAAAAAAwbEAYBAAAA (extra encoded/marshall
 
 Because of this mismatch, Windows can be connected to a remote system while believing it is **authenticating to itself**. It then applies **local authentication**, which grants a highly privileged (SYSTEM) context. The safeguards meant to stop a machine's authentication being reflected back to it don't catch this case.
 
+Detection of vulnerable hosts using [RelayKing](https://github.com/depthsecurity/RelayKing-Depth) - not OPSEC friendly:
+
+```shell
+relayking -u <user> -p <password> -d <domain> --dc-ip <DC IP> <target IP or CIDR>
+```
+
+Detection of vulnerable hosts using `netexec`:
+
+```shell
+nxc smb <target> -u <user> -p <password> -d <domain> -M enum_cve -o CVE=CVE-2025-33073
+nxc smb <target>  -u <user> -p <password> -d <domain> -M enum_cve -o CVE=CVE-2025-54918
+```
+
 **Prerequisites:**
 
 - The target is missing the June 2025 patch.
@@ -276,6 +289,26 @@ This may only tombstone the record instead of complete removal.
 When relaying SMB to LDAP(s), if the target is mitigated against Drop-the-mic (CVE-2019-1040), in order for the attack to work, it's necessary to use the following [impacket fork](https://github.com/decoder-it/impacket-partial-mic)'s `ntlmrelayx` script, which implements the flag `--remove-mic-partial`:
 
 - With this flag, `ntlmrelayx` strips the sign/seal flags but keeps the MIC. This will work only for local authentication i.e. when relaying reflectively and not against other hosts.
+
+#### CVE-2025-54918
+
+CVE-2025-54918 is an **improper authentication flaw in Windows NTLM** that lets an authorised attacker elevate privileges over a network. Microsoft patched it in September 2025.
+
+When a host authenticates to itself, NTLM marks the exchange as a **local call**, and the receiver trusts it differently. The weakness is that a Domain Controller's LDAP service can still treat an authentication as local SYSTEM after its **signing and sealing flags have been removed** in transit. In other words, it accepts that the message is "from myself" without properly enforcing that it is intact and protected.
+
+As a result, channel binding and LDAP signing requirements don't stop it.
+
+**Compared with CVE-2025-33073**
+
+|                     | CVE-2025-33073                                                                       | CVE-2025-54918                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| **Weak point**      | SMB client misreads the target name                                                  | NTLM authentication validation, seen against LDAP/LDAPS                         |
+| **What goes wrong** | Windows thinks a remote host is itself                                               | A tampered local authentication is still accepted                               |
+| **The bug**         | SMB client misreads the target name, so Windows thinks it's authenticating to itself | A DC's LDAP service accepts a local authentication even with sign/seal stripped |
+| **Patched**         | June 2025                                                                            | September 2025                                                                  |
+| **Relay target**    | SMB (LDAP/LDAPS with partial MIC removal)                                            | LDAP/LDAPS on a DC                                                              |
+| **Typical victim**  | Hosts without required SMB signing; DCs via LDAP(S)                                  | Server 2025 DCs                                                                 |
+| **Coercion**        | Several methods work                                                                 | Print Spooler (PrinterBug)                                                      |
 
 ### Mitigations
 
