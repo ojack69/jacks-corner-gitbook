@@ -443,7 +443,9 @@ PXE boot is usually integrated with DHCP, which means that if DHCP assigns an IP
 
 Following the flow of the PXE boot:
 
-![PXE-boot-flow](../images/ad/active-directory/PXE-boot-flow.png)Once the process is performed, the client will use a **TFTP connection** to download the PXE boot image. We can exploit the PXE boot image for two different purposes:
+![PXE-boot-flow](../images/ad/active-directory/PXE-boot-flow.png)
+
+Once the process is performed, the client will use a **TFTP connection** to download the PXE boot image. We can exploit the PXE boot image for two different purposes:
 
 - Inject a privilege escalation vector, such as a Local Administrator account, to gain Administrative access to the OS once the PXE boot has been completed.
 - Perform password scraping attacks to recover AD credentials used during the install. 
