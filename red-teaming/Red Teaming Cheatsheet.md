@@ -44,6 +44,7 @@ When cloudflare is set as proxy, if the mail server and website are hosted on th
 
 **(Apex) Domain enumeration via public APIs**:
 - https://github.com/TheArqsz/tenant-domains: it's the successor of `check_mdi` which was a tool querying a microsoft public API which allowed to enumerate a company's Microsoft 365 domains and tenants. `check_mdi` does not work anymore since Microsoft has shutdown (or limited) that API. However, a guy dumped everything before Microsoft shut down the service and now maintains a public API for querying this data. `tenant-domains` is a bash script querying this public API. **Note**: since data is basically a snapshot of the state before the shut down, it may not be updated! 
+- https://azmap.dev/ - Its a web service which produces the same result as the previous tool
 
 **Cloud reconnaissance**:
 When dealing with clouds infrastructures, ASNs do not offer a complete picture but still may be useful.
@@ -193,6 +194,8 @@ Cool resources:
 Exploring older web application snapshot may reveal hidden URLs or older APIs which may have been removed from the current version but still be reachable. It may also help to collect historical data such as exposed API keys, old JS containing paths, old subdomains, etc..
 
 The most relevant resource is [Wayback Machine](https://web.archive.org/).
+
+Check also [urlscan.io](urlscan.io).
 
 [gau](https://github.com/lc/gau) is a tool that fetches known URLs from AlienVault's Open Threat Exchange, the Wayback Machine, Common Crawl, and URLScan for any given domain:
 
