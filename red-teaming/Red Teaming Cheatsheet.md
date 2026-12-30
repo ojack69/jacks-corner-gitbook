@@ -275,6 +275,12 @@ ffuf -t -w targets.txt:TARGET -w subdomains.txt -u https://TARGET -H 'Host: FUZZ
 
 #### Web Application Active Enumeration
 
+Use [httpx](https://github.com/projectdiscovery/httpx) to probe the input host(s):
+
+```shell
+echo '<target hots>' | httpx -sc -location -title -server -method -ip -cname -cdn [-o <output path>]
+```
+
 [katana](https://github.com/projectdiscovery/katana) crawls and spiders a web application in order to extract hidden URLs and APIs:
 
 ```shell
@@ -293,7 +299,7 @@ echo https://<target webapp> | katana -H 'Cookie: <auth cookie>'
 echo https://<target webapp> | katana -H 'Authorization: Bearer <auth token>'
 
 # Define the max crawling depth
-echo https://<target webapp> | katana -H 
+echo https://<target webapp> | katana -d <max depth>
 
 # Automatically fill forms
 echo https://<target webapp> | katana [-aff|-automatic-form-fill]
